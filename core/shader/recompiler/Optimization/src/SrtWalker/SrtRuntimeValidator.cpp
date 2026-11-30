@@ -35,6 +35,9 @@ bool RuntimeValidator::Validate(IrValue* raw, bool requireUniform) {
         return !requireUniform;
     }
     const auto finish = [&](bool valid) {
+        if (!valid && std::getenv("APS5_TRACE_VALIDATE") != nullptr) {
+            std::fprintf(stderr, "validate fail: op %u uniform %d\n", static_cast<unsigned>(inst.Opcode()), static_cast<int>(requireUniform));
+        }
         _visiting.erase(&inst);
         if (valid && !requireUniform) _validatedDependencies.insert(&inst);
         return valid;

@@ -1541,7 +1541,13 @@ private:
         }
         TableColumnPlan plan;
         if (!TryMakeTableColumn(handle, sampler, r128, plan)) {
+            if (std::getenv("APS5_TRACE_TABLE") != nullptr && handle.ArgumentCount() != 0u) {
+                std::fprintf(stderr, "[table] plan failed: %.*s sampler %d d0 %s\n", static_cast<int>(IrOpcodeName(handle.Opcode()).size()), IrOpcodeName(handle.Opcode()).data(), static_cast<int>(sampler), describeValueChain(handle.Argument(0), 4u).c_str());
+            }
             return false;
+        }
+        if (std::getenv("APS5_TRACE_TABLE") != nullptr) {
+            std::fprintf(stderr, "[table] planned %.*s sampler %d\n", static_cast<int>(IrOpcodeName(handle.Opcode()).size()), IrOpcodeName(handle.Opcode()).data(), static_cast<int>(sampler));
         }
         m_tableColumns.push_back(std::move(plan));
         return true;
