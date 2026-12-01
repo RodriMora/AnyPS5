@@ -9,7 +9,7 @@
 
 namespace ShaderRecompiler::RuntimeAbi {
 
-inline constexpr std::uint32_t Version = 14u;
+inline constexpr std::uint32_t Version = 15u;
 inline constexpr std::uint32_t DescriptorSet = 0u;
 inline constexpr std::uint32_t FragmentDescriptorSet = 1u;
 inline constexpr std::uint32_t StageCount = 4u;
@@ -17,19 +17,19 @@ inline constexpr std::uint32_t PushConstantDwords = 32u;
 inline constexpr std::uint32_t FirstImageBinding = 1u;
 inline constexpr std::uint32_t FirstComparisonImageBinding = 22u;
 inline constexpr std::uint32_t FirstStorageImageBinding = 29u;
-inline constexpr std::uint32_t ImageBindingCount = 56u;
+inline constexpr std::uint32_t ImageBindingCount = 63u;
 
 enum class Binding : std::uint32_t {
     Buffers = 0u,
-    Samplers = 57u,
-    Gds = 58u,
-    BdaPagetable = 59u,
-    FaultBuffer = 60u,
-    FlattenedSrt = 61u,
-    ShaderData = 62u,
-    SamplerTable = 63u,
-    ImageTableMap = 64u,
-    Count = 65u,
+    Samplers = 64u,
+    Gds = 65u,
+    BdaPagetable = 66u,
+    FaultBuffer = 67u,
+    FlattenedSrt = 68u,
+    ShaderData = 69u,
+    SamplerTable = 70u,
+    ImageTableMap = 71u,
+    Count = 72u,
     ImageTable = 256u,
     ImageStorageTable = 257u
 };
@@ -111,19 +111,22 @@ inline std::uint32_t BindingNumber(Stage stage, Binding binding) {
     return group * count + index;
 }
 
-inline bool UintStorageImageBinding(std::uint32_t number) {
+inline bool ImageBindingRange(std::uint32_t number, std::uint32_t first, std::uint32_t last) {
     const auto count = static_cast<std::uint32_t>(Binding::Count);
     if (number >= StageCount * count) return false;
-    const auto first = FirstStorageImageBinding + 7u;
-    const auto last = FirstStorageImageBinding + 14u;
-    return (number >= first && number < last)
-        || (number >= count + first && number < count + last)
-        || (number >= count * 2u + first && number < count * 2u + last)
-        || (number >= count * 3u + first && number < count * 3u + last);
+    for (std::uint32_t stage = 0u; stage < StageCount; ++stage) {
+        const auto base = stage * count;
+        if (number >= base + first && number < base + last) return true;
+    }
+    return false;
+}
+
+inline bool UintStorageImageBinding(std::uint32_t number) {
+    return ImageBindingRange(number, FirstStorageImageBinding + 7u, FirstStorageImageBinding + 14u);
 }
 
 static_assert(FirstImageBinding + ImageBindingCount == static_cast<std::uint32_t>(Binding::Samplers));
-static_assert(static_cast<std::uint32_t>(Binding::ImageTable) > static_cast<std::uint32_t>(Binding::Count) && ImageStorageTableBinding == 260u && ImageTableBinding == 261u);
+static_assert(static_cast<std::uint32_t>(Binding::ImageTable) > static_cast<std::uint32_t>(Binding::Count) && ImageStorageTableBinding == 288u && ImageTableBinding == 289u);
 
 }
 

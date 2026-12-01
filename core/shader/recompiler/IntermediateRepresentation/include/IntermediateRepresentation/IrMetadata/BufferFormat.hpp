@@ -132,6 +132,18 @@ inline constexpr std::uint32_t ShaderImageIdentitySwizzle = 0x00000facu;
     return (x & 0x7u) | ((y & 0x7u) << 3u) | ((z & 0x7u) << 6u) | ((w & 0x7u) << 9u);
 }
 
+[[nodiscard]] constexpr bool IsNarrowAtomicImageFormat(IrBufferFormat format) {
+    switch (format) {
+        case IrBufferFormat::Format8UInt:
+        case IrBufferFormat::Format16UInt:
+        case IrBufferFormat::Format8_8UInt:
+        case IrBufferFormat::Format8_8_8_8UInt:
+        case IrBufferFormat::Format16_16UInt:
+        case IrBufferFormat::Format16_16_16_16UInt: return true;
+        default: return false;
+    }
+}
+
 }
 
 #endif

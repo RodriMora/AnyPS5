@@ -1015,6 +1015,7 @@ DescriptorBindingKind DescriptorBindingForImage(const ImageResource& image) {
     constexpr std::uint32_t storageUintBinding = storageFloatBinding + 7u;
     constexpr std::uint32_t atomicUintBinding = storageUintBinding + 7u;
     constexpr std::uint32_t atomic64UintBinding = atomicUintBinding + 7u;
+    constexpr std::uint32_t atomicNarrowUintBinding = atomic64UintBinding + 7u;
 
     std::uint32_t base = 0u;
     if (image.resourceClass == ImageResourceClass::Sampled) {
@@ -1043,7 +1044,13 @@ DescriptorBindingKind DescriptorBindingForImage(const ImageResource& image) {
             if (image.numericClass != IrTextureNumericClass::Uint) {
                 fail("DescriptorBindingForImage atomic image must be uint");
             }
-            base = image.atomic64 ? atomic64UintBinding : atomicUintBinding;
+            if (image.atomic64) {
+                base = atomic64UintBinding;
+            } else if (IsNarrowAtomicImageFormat(image.conversionFormat)) {
+                base = atomicNarrowUintBinding;
+            } else {
+                base = atomicUintBinding;
+            }
         } else {
             switch (image.numericClass) {
                 case IrTextureNumericClass::Float:
